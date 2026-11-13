@@ -1,4 +1,12 @@
 {$DOMAIN} {
+	# Access log: one JSON line per request to the container's output, with a
+	# readable UTC timestamp. Authorization and Cookie values are redacted.
+	log {
+		format json {
+			time_format iso8601
+		}
+	}
+
 	encode zstd gzip
 
 	# Core: the API and the agent's download contract (/internal, the agent's

@@ -28,4 +28,9 @@ docker compose run --rm --no-deps playback-worker \
     php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
 
 docker compose up -d --remove-orphans
+
+# A changed Caddyfile does not recreate the container, and Caddy does not re-read
+# it by itself. The reload is a no-op when nothing changed.
+docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+
 docker image prune -f

@@ -25,10 +25,26 @@ to the server itself (see "Agent" below). Decisions behind this setup:
 directory to `~/aeroflow` (everything except `.env`; other files there are
 deleted) and runs `deploy.sh`: pull images, issue the broker's TLS certificate
 and generate JWT keys if missing, create or update the agent's broker user,
-migrate core and playback, restart.
+migrate core and playback, restart, reload Caddy's config.
+
+A changed `caddy/Caddyfile` is applied by that reload. A changed
+`rabbitmq/tls.conf` is not: the broker reads it at start, so after deploying it
+run `docker compose up -d --force-recreate rabbitmq`.
 
 Roll back one service: set `CORE_TAG=<commit sha>` (or another `*_TAG`) in
 `.env` and deploy again.
+
+## Logs
+
+`docker compose logs -f <service>`. Caddy writes one JSON line per request,
+time in UTC; a short view (needs `jq`):
+
+```bash
+docker compose logs -f --no-log-prefix caddy | jq -c '
+  select(.logger | startswith("http.log.access"))
+  | {t: .ts, s: .status, m: .request.method, p: .request.proto,
+     u: .request.uri, ip: .request.remote_ip}'
+```
 
 ## Agent
 
