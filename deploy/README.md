@@ -74,6 +74,11 @@ The agent reads it on top of its `appsettings.json`. The file is not part of the
 agent's build, so updating the agent keeps it; environment variables
 (`AGENT_Agent__CoreToken=…`) still override it.
 
+Then check the setup from the agent's folder: `AeroFlow.Agent check` (Windows:
+`AeroFlow.Agent.exe check`). It tries the certificate, the broker login, the
+token against `/internal` and the player, and says what is wrong; `check --sound`
+also plays a short test signal.
+
 `ca.crt` is not a secret; the password and the token are, so make
 `appsettings.Production.json` readable only to administrators and the account
 that runs the agent.
